@@ -4,10 +4,10 @@ const assert = require('assert');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const mk = async (name) => { const ctx = await b.newContext({ viewport: { width: 900, height: 520 } }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(name + ' ' + e.message)); await p.goto((process.env.BASE || 'http://localhost:8766') + '/index.html?peer=localhost:9000'); await p.waitForSelector('#ldGo:not([hidden])', { timeout: 60000 }); await p.click('#ldGo'); await p.waitForTimeout(700); return p; };
   const host = await mk('host'), guest = await mk('guest');
-  await host.click('#mCoop'); await host.click('#chost'); await host.waitForSelector('.code', { timeout: 20000 });
+  await host.click('#mCoop'); await host.click('#chost'); await host.waitForSelector('.code', { timeout: 60000 });
   const code = (await host.textContent('.code')).trim(); console.log('room', code);
   await guest.click('#mCoop'); await guest.click('#cjoin'); await guest.fill('#cc', code); await guest.click('#cj');
-  await host.waitForFunction(() => document.querySelector('#cstat') && /Partner connected/.test(document.querySelector('#cstat').textContent), null, { timeout: 20000 });
+  await host.waitForFunction(() => document.querySelector('#cstat') && /Partner connected/.test(document.querySelector('#cstat').textContent), null, { timeout: 60000 });
   console.log('host sees:', await host.textContent('#cstat'));
   await host.screenshot({ path: '/tmp/co-lobby.png' });
   await host.click('#cgo'); await host.waitForTimeout(2500);
@@ -29,7 +29,7 @@ const assert = require('assert');
   await guest.evaluate(() => document.querySelector('#pings button[data-k=hall]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await host.waitForTimeout(600);
   const hint = await host.textContent('#hint'); console.log('host hint:', hint); assert.ok(/Operator/.test(hint));
   // win together
-  await host.evaluate(() => { FNAZ2.G.S.t = 479.9; }); await host.waitForTimeout(1500);
+  await host.evaluate(() => { FNAZ2.G.S.t = 479.9; }); await host.waitForTimeout(6500); // the 5 AM to 6 AM roll plays first
   console.log('after win host', JSON.stringify(await mode(host)), 'guest', JSON.stringify(await mode(guest)));
   assert.strictEqual((await mode(guest)).mode, 'won'); assert.strictEqual((await mode(host)).mode, 'won');
   await host.click('#rt'); await host.waitForTimeout(2000); console.log('again → guest', JSON.stringify(await mode(guest))); assert.strictEqual((await mode(guest)).mode, 'play');

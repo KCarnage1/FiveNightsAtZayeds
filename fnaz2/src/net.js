@@ -33,7 +33,7 @@ export function createNet() {
     });
     conn.on('close', () => { if (N.state === 'connected') setState('lost', 'Your partner disconnected.'); });
     conn.on('error', (e) => { if (N.state === 'connected') setState('lost', 'Connection error.'); else setState('error', String(e && e.message || e)); });
-    const go = () => { setState('connected'); N.send('hello', { v: PROTO, name: cfg.name || '' }); N.timers.push(setInterval(() => { N.send('ping', Date.now()); if (Date.now() - N.lastRx > 9000 && N.state === 'connected') setState('lost', 'Lost contact with your partner.'); }, 2000)); };
+    const go = () => { setState('connected'); N.send('hello', { v: PROTO, name: cfg.name || '' }); N.timers.push(setInterval(() => { N.send('ping', Date.now()); if (Date.now() - N.lastRx > 15000 && N.state === 'connected') setState('lost', 'Lost contact with your partner.'); }, 2000)); };
     if (conn.open) go(); else conn.on('open', go);
   }
   N.host = (tries = 0) => new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ export function createNet() {
     N.role = 'guest'; N.code = code; setState('joining');
     const p = N.peer = new Peer(peerOptions());
     let done = false; const fail = (m) => { if (done) return; done = true; setState('error', m); reject(new Error(m)); };
-    const to = setTimeout(() => fail('Could not reach that room. Check the code and that your partner is waiting.'), 15000);
+    const to = setTimeout(() => fail('Could not reach that room. Check the code and that your partner is waiting.'), 30000); // slow phones need time: the host's hello can take a while
     p.on('open', () => {
       const c = p.connect('fnaz2-' + code, { reliable: true, serialization: 'json' });
       c.on('data', (m) => { if (!m) return; if (m.t === 'full') { fail('That room is already full.'); c.close(); } else if (m.t === 'hello' && !done) { done = true; clearTimeout(to); resolve(code); } });
